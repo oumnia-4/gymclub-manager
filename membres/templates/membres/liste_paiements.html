@@ -1,0 +1,81 @@
+{% extends 'membres/base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-credit-card text-danger me-2"></i>Paiements</h2>
+    <a href="/paiements/ajouter/" class="btn btn-danger">
+        <i class="bi bi-plus-circle me-1"></i>Nouveau paiement
+    </a>
+</div>
+
+<!-- Filtre -->
+<div class="card p-3 mb-4">
+    <form method="GET" class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label fw-bold">Filtrer par membre</label>
+            <select name="membre" class="form-select">
+                <option value="">Tous les membres</option>
+                {% for m in membres %}
+                <option value="{{ m.id }}" {% if membre_filtre == m.id|stringformat:"s" %}selected{% endif %}>
+                    {{ m.nom }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-dark w-100">
+                <i class="bi bi-search me-1"></i>Filtrer
+            </button>
+        </div>
+        <div class="col-md-2">
+            <a href="/paiements/" class="btn btn-outline-secondary w-100">Réinitialiser</a>
+        </div>
+    </form>
+</div>
+
+<!-- Tableau -->
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Membre</th>
+                    <th>Abonnement</th>
+                    <th>Montant</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in paiements %}
+                <tr>
+                    <td class="text-muted">{{ forloop.counter }}</td>
+                    <td class="fw-bold">{{ p.membre.nom }}</td>
+                    <td>
+                        {% if p.membre.type_abonnement %}
+                        <span class="badge badge-{{ p.membre.type_abonnement.libelle }}">
+                            {{ p.membre.type_abonnement.libelle }}
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td><span class="badge bg-success px-3 py-2">{{ p.montant }} DH</span></td>
+                    <td class="text-muted">{{ p.date_paiement }}</td>
+                    <td>
+                        <a href="/paiements/{{ p.pk }}/supprimer/" class="btn btn-sm btn-outline-danger">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">
+                        <i class="bi bi-inbox fs-4 d-block mb-2"></i>
+                        Aucun paiement enregistré
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

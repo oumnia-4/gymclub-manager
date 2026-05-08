@@ -1,0 +1,55 @@
+{% extends 'membres/base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card p-4">
+            <h3 class="mb-4">
+                <i class="bi bi-person-plus text-danger me-2"></i>{{ action }} un membre
+            </h3>
+            <form method="POST">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Nom complet</label>
+                    <input type="text" name="nom" class="form-control" 
+                           value="{{ membre.nom|default:'' }}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Email</label>
+                    <input type="email" name="email" class="form-control" 
+                           value="{{ membre.email|default:'' }}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Type d'abonnement</label>
+                    <select name="type_abonnement" class="form-select" required>
+                        {% for t in types %}
+                        <option value="{{ t.id }}"
+                            {% if membre.type_abonnement.id == t.id %}selected{% endif %}>
+                            {{ t.libelle }} — {{ t.prix_mensuel }} DH/mois
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Durée</label>
+                    <select name="duree" class="form-select" required>
+                        <option value="1" {% if membre.duree == '1' %}selected{% endif %}>Mensuel (1 mois)</option>
+                        <option value="3" {% if membre.duree == '3' %}selected{% endif %}>Trimestriel (3 mois)</option>
+                        <option value="12" {% if membre.duree == '12' %}selected{% endif %}>Annuel (12 mois)</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Date d'inscription</label>
+                    <input type="date" name="date_inscription" class="form-control"
+                           value="{{ membre.date_inscription|default:'' }}" required>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-check-lg me-1"></i>{{ action }}
+                    </button>
+                    <a href="/membres/" class="btn btn-outline-secondary">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

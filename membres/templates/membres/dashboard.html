@@ -1,0 +1,188 @@
+{% extends 'membres/base.html' %}
+{% block active_dashboard %}active{% endblock %}
+{% block content %}
+
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 style="color:white; font-weight:800;">Bienvenue sur <span style="color:#a78bfa;">GymClub</span></h2>
+        <p style="color:#8888aa; font-size:0.9rem;">Gérez vos membres, abonnements et paiements en toute simplicité.</p>
+    </div>
+    <a href="/membres/ajouter/" class="btn" style="background:linear-gradient(135deg,#7c3aed,#a78bfa); color:white; border-radius:10px; padding:10px 20px; font-weight:600;">
+        <i class="bi bi-plus-lg me-2"></i>Ajouter un membre
+    </a>
+</div>
+
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon-box" style="background:#1e1b4b;">
+                <i class="bi bi-people" style="color:#a78bfa;"></i>
+            </div>
+            <div>
+                <div class="stat-label">Total membres</div>
+                <div class="stat-value">{{ total_membres }}</div>
+                <div class="stat-sub">Membres inscrits</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon-box" style="background:#052e16;">
+                <i class="bi bi-check-circle" style="color:#4ade80;"></i>
+            </div>
+            <div>
+                <div class="stat-label">Abonnements actifs</div>
+                <div class="stat-value" style="color:#4ade80;">{{ nb_actifs }}</div>
+                <div class="stat-sub">Actifs actuellement</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon-box" style="background:#2d0a0a;">
+                <i class="bi bi-x-circle" style="color:#f87171;"></i>
+            </div>
+            <div>
+                <div class="stat-label">Abonnements expirés</div>
+                <div class="stat-value" style="color:#f87171;">{{ nb_expires }}</div>
+                <div class="stat-sub">À renouveler</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Graphiques -->
+<div class="row g-3 mb-4">
+    <div class="col-md-7">
+        <div class="dark-card">
+            <h5>Évolution des inscriptions</h5>
+            <canvas id="lineChart" height="120"></canvas>
+        </div>
+    </div>
+    <div class="col-md-5">
+        <div class="dark-card">
+            <h5>Répartition des abonnements</h5>
+            <canvas id="donutChart" height="160"></canvas>
+            <div class="d-flex justify-content-center gap-4 mt-3">
+                <span style="color:#4ade80; font-size:0.8rem;"><i class="bi bi-circle-fill me-1"></i>Actifs {{ nb_actifs }}</span>
+                <span style="color:#f87171; font-size:0.8rem;"><i class="bi bi-circle-fill me-1"></i>Expirés {{ nb_expires }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Derniers paiements -->
+<div class="row g-3">
+    <div class="col-md-7">
+        <div class="dark-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Derniers paiements</h5>
+                <a href="/paiements/" style="color:#a78bfa; font-size:0.8rem;">Voir tous <i class="bi bi-chevron-right"></i></a>
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Membre</th>
+                        <th>Montant</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in paiements_recents %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="member-avatar" style="background:linear-gradient(135deg,#7c3aed,#a78bfa);">
+                                    {{ p.membre.nom|first|upper }}
+                                </div>
+                                <div>
+                                    <div style="color:white; font-weight:600;">{{ p.membre.nom }}</div>
+                                    <div style="color:#555577; font-size:0.72rem;">{{ p.membre.email }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="color:#4ade80; font-weight:600;">{{ p.montant }} DH</td>
+                        <td style="color:#8888aa;">{{ p.date_paiement }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" class="text-center" style="color:#555577;">Aucun paiement</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-md-5">
+        <div class="dark-card">
+            <h5>Abonnements à expirer</h5>
+            {% for m in expirent_bientot %}
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="member-avatar" style="background:linear-gradient(135deg,#dc2626,#f87171);">
+                    {{ m.nom|first|upper }}
+                </div>
+                <div class="flex-grow-1">
+                    <div style="color:white; font-weight:600; font-size:0.85rem;">{{ m.nom }}</div>
+                    <div style="color:#555577; font-size:0.72rem;">{{ m.get_duree_display }}</div>
+                </div>
+                <div class="text-end">
+                    <span style="background:#2d1515; color:#f87171; font-size:0.7rem; padding:3px 8px; border-radius:5px;">Expire bientôt</span>
+                    <div style="color:#8888aa; font-size:0.7rem; margin-top:2px;">{{ m.date_expiration }}</div>
+                </div>
+            </div>
+            {% empty %}
+            <p style="color:#555577; font-size:0.85rem;">Aucun abonnement n'expire bientôt ✅</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Charts JS -->
+<script>
+// Line chart
+const ctx1 = document.getElementById('lineChart').getContext('2d');
+new Chart(ctx1, {
+    type: 'line',
+    data: {
+        labels: {{ mois_labels|safe }},
+        datasets: [{
+            label: 'Inscriptions',
+            data: {{ mois_data|safe }},
+            borderColor: '#a78bfa',
+            backgroundColor: 'rgba(167,139,250,0.1)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: '#a78bfa',
+        }]
+    },
+    options: {
+        plugins: { legend: { display: false } },
+        scales: {
+            x: { ticks: { color: '#8888aa' }, grid: { color: '#1e1e2e' } },
+            y: { ticks: { color: '#8888aa', stepSize: 1 }, grid: { color: '#1e1e2e' } }
+        }
+    }
+});
+
+// Donut chart
+const ctx2 = document.getElementById('donutChart').getContext('2d');
+new Chart(ctx2, {
+    type: 'doughnut',
+    data: {
+        labels: ['Actifs', 'Expirés'],
+        datasets: [{
+            data: [{{ nb_actifs }}, {{ nb_expires }}],
+            backgroundColor: ['#4ade80', '#f87171'],
+            borderWidth: 0,
+        }]
+    },
+    options: {
+        plugins: {
+            legend: { display: false },
+        },
+        cutout: '70%',
+    }
+});
+</script>
+{% endblock %}
